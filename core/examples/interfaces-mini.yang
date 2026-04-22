@@ -1,0 +1,80 @@
+module interfaces-mini {
+  yang-version 1.1;
+  namespace "urn:yangsim:interfaces-mini";
+  prefix ifm;
+
+  organization "yang-suite";
+  description
+    "Minimal self-contained interfaces module for demos. Shape mirrors
+     RFC 8343 ietf-interfaces but without imports so the module loads
+     without a search path. For the real thing, pass --search-path to
+     yangsim-core with a directory containing ietf-interfaces.yang.";
+
+  revision 2026-04-22 {
+    description "Initial.";
+  }
+
+  typedef if-type {
+    type enumeration {
+      enum ethernet;
+      enum loopback;
+      enum tunnel;
+    }
+  }
+
+  container interfaces {
+    description "Interface configuration and state.";
+    list interface {
+      key "name";
+      description "One entry per interface.";
+
+      leaf name {
+        type string {
+          length "1..64";
+          pattern "[a-zA-Z][a-zA-Z0-9/\\-]*";
+        }
+        description "Interface name (e.g. GigabitEthernet0/1).";
+      }
+
+      leaf type {
+        type if-type;
+        mandatory true;
+      }
+
+      leaf enabled {
+        type boolean;
+        default "true";
+      }
+
+      leaf mtu {
+        type uint16 {
+          range "68..9216";
+        }
+        default "1500";
+      }
+
+      leaf description {
+        type string {
+          length "0..255";
+        }
+      }
+
+      container statistics {
+        config false;
+        description "Operational counters.";
+        leaf in-octets {
+          type uint64;
+        }
+        leaf out-octets {
+          type uint64;
+        }
+        leaf in-errors {
+          type uint32;
+        }
+        leaf out-errors {
+          type uint32;
+        }
+      }
+    }
+  }
+}
